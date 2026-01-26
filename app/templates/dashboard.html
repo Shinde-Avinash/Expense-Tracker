@@ -1,0 +1,313 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Expense Tracker{% endblock %}
+
+{% block content %}
+<div class="dashboard-header position-relative overflow-hidden p-4 mb-4 rounded-4" style="background: linear-gradient(135deg, rgba(255, 153, 51, 0.1), rgba(255, 255, 255, 0.05), rgba(19, 136, 8, 0.1));">
+    <!-- Subtle Ashoka Chakra Watermark -->
+    <div class="chakra-watermark position-absolute" style="top: 50%; right: 5%; transform: translateY(-50%); opacity: 0.03; pointer-events: none; z-index: 0;">
+        <svg width="200" height="200" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="48" fill="none" stroke="var(--tiranga-blue)" stroke-width="2"/>
+            <circle cx="50" cy="50" r="5" fill="var(--tiranga-blue)"/>
+            {% for i in range(24) %}
+                <line x1="50" y1="50" x2="{{ 50 + 43 * ( (i * 15 * 3.14159 / 180) | cos ) }}" y2="{{ 50 + 43 * ( (i * 15 * 3.14159 / 180) | sin ) }}" stroke="var(--tiranga-blue)" stroke-width="1" />
+            {% endfor %}
+        </svg>
+    </div>
+
+    <div class="row align-items-center position-relative" style="z-index: 1;">
+        <div class="col">
+            <h1 class="h3 mb-1 text-white-800">Namaste, {{ current_user.name }}!</h1>
+            <p class="text-muted mb-0">Track your finances with Tiranga pride. <span class="text-saffron">Jai</span> <span class="text-white">Hind!</span></p>
+        </div>
+        <div class="col-auto">
+            <a href="{{ url_for('main.add_transaction') }}" class="btn btn-primary shadow-sm">
+                <i class="bi bi-plus-lg"></i> Add New Transaction
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Key Metrics Row - Compact -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3"> <!-- Changed from col-md-4 to fit more -->
+        <div class="card bg-success h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="card-title">Income</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">₹{{ "%.0f"|format(total_income) }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-arrow-down-circle text-gray-300 fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-danger h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="card-title">Expense</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">₹{{ "%.0f"|format(total_expense) }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-arrow-up-circle text-gray-300 fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card {% if balance >= 0 %}bg-info{% else %}bg-warning{% endif %} h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="card-title">Balance</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">₹{{ "%.0f"|format(balance) }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-wallet2 text-gray-300 fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-primary h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="card-title">Savings Rate</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ "%.1f"|format(savings_rate) }}%</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-piggy-bank text-gray-300 fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Secondary Stats Row -->
+<div class="row g-3 mb-4">
+     <div class="col-md-4">
+        <div class="card py-2 h-100" style="border-left: 4px solid var(--info);">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                     <div class="card-title text-muted mb-1">Top Category</div>
+                     <div class="h6 mb-0">{{ top_category[0] if top_category else 'N/A' }}</div>
+                </div>
+                <div class="text-right">
+                    <div class="small text-muted">Spend</div>
+                    <div class="font-weight-bold">₹{{ "%.0f"|format(top_category[1]) if top_category else '0' }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card py-2 h-100" style="border-left: 4px solid var(--bg-surface-elevated);">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                     <div class="card-title text-muted mb-1">Daily Average</div>
+                     <div class="h6 mb-0">₹{{ "%.0f"|format(avg_daily_spend) }}</div>
+                </div>
+                <div class="text-right">
+                    <i class="bi bi-calendar-check text-muted"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card py-2 h-100" style="border-left: 4px solid var(--danger);">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                     <div class="card-title text-muted mb-1">Max Expense</div>
+                     <div class="h6 mb-0">₹{{ "%.0f"|format(max_transaction) }}</div>
+                </div>
+                <div class="text-right">
+                    <i class="bi bi-graph-up-arrow text-danger"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row - Compact & Equal Size -->
+<div class="row g-3 mb-4">
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                <h6 class="m-0 font-weight-bold">Expenses by Category</h6>
+            </div>
+            <div class="card-body">
+                <div class="chart-container" style="position: relative; height:250px; width:100%">
+                    <canvas id="categoryChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                <h6 class="m-0 font-weight-bold">Income vs Expense</h6>
+            </div>
+            <div class="card-body">
+                <div class="chart-container" style="position: relative; height:250px; width:100%">
+                    <canvas id="incomeExpenseChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Transactions -->
+<div class="card mb-4">
+    <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold">Recent Transactions</h6>
+    </div>
+    <div class="card-body p-0">
+        {% if recent_transactions %}
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th class="ps-4">Date</th>
+                            <th>Type</th>
+                            <th>Category</th>
+                            <th>Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for transaction in recent_transactions %}
+                            <tr>
+                                <td class="ps-4">{{ transaction.transaction_date.strftime('%d %b') }}</td>
+                                <td>
+                                    {% if transaction.type == 'income' %}
+                                        <i class="bi bi-arrow-down-left text-success"></i>
+                                    {% else %}
+                                        <i class="bi bi-arrow-up-right text-danger"></i>
+                                    {% endif %}
+                                </td>
+                                <td>{{ transaction.category.name }}</td>
+                                <td class="{% if transaction.type == 'income' %}text-success{% else %}text-danger{% endif %} font-weight-bold">
+                                    ₹{{ "%.0f"|format(transaction.amount) }}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="text-center py-4 text-muted">No transactions found</div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Common Chart Options for Consistency
+    const commonOptions = {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                position: 'right',
+                labels: {
+                    color: '#a0a0a0',
+                    font: {
+                        family: 'Manrope',
+                        size: 11
+                    },
+                    boxWidth: 10
+                }
+            }
+        }
+    };
+
+    // Category Chart
+    const categoryCtx = document.getElementById('categoryChart').getContext('2d');
+    new Chart(categoryCtx, {
+        type: 'doughnut',
+        data: {
+            labels: [{% for cat, total in category_expenses %}'{{ cat }}',{% endfor %}],
+            datasets: [{
+                data: [{% for cat, total in category_expenses %}{{ total }},{% endfor %}],
+                backgroundColor: [
+                    '#FF9933', // Saffron
+                    '#138808', // Green
+                    '#000080', // Navy Blue
+                    '#FFFFFF', // White
+                    '#e68a2e', // Dark Saffron
+                    '#0f6b06', // Dark Green
+                    '#000066', // Dark Blue
+                    '#cccccc'  // Grey
+                ],
+                borderColor: '#050505', // Blend with background
+                borderWidth: 1,
+                hoverOffset: 4
+            }]
+        },
+        options: {
+            ...commonOptions,
+            cutout: '70%',
+            plugins: {
+                ...commonOptions.plugins,
+                legend: {
+                    position: 'right'
+                }
+            }
+        }
+    });
+    
+    // Income vs Expense Chart
+    const incomeExpenseCtx = document.getElementById('incomeExpenseChart').getContext('2d');
+    new Chart(incomeExpenseCtx, {
+        type: 'bar',
+        data: {
+            labels: ['Income', 'Expense'],
+            datasets: [{
+                label: 'Amount',
+                data: [{{ total_income }}, {{ total_expense }}],
+                backgroundColor: ['#138808', '#FF9933'], // Green for Income, Saffron for Expense
+                borderRadius: 4,
+                barThickness: 40
+            }]
+        },
+        options: {
+            ...commonOptions,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: {
+                        color: 'rgba(255, 255, 255, 0.05)'
+                    },
+                    ticks: {
+                        color: '#a0a0a0',
+                        font: { family: 'Manrope' }
+                    }
+                },
+                x: {
+                    grid: {
+                        display: false
+                    },
+                    ticks: {
+                        color: '#a0a0a0',
+                        font: { family: 'Manrope' }
+                    }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

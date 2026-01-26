@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}Reports - Expense Tracker{% endblock %}
+
+{% block content %}
+<h1 class="mb-4"><i class="bi bi-file-bar-graph"></i> Monthly Reports</h1>
+
+<!-- Month/Year Selector -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="GET" class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label">Month</label>
+                <select name="month" class="form-select" onchange="this.form.submit()">
+                    {% for m in range(1, 13) %}
+                        <option value="{{ m }}" {% if month == m %}selected{% endif %}>
+                            {{ ['January', 'February', 'March', 'April', 'May', 'June', 
+                                'July', 'August', 'September', 'October', 'November', 'December'][m-1] }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Year</label>
+                <select name="year" class="form-select" onchange="this.form.submit()">
+                    {% for y in range(2020, 2031) %}
+                        <option value="{{ y }}" {% if year == y %}selected{% endif %}>{{ y }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">&nbsp;</label>
+                <a href="{{ url_for('main.export_csv', month=month, year=year) }}" class="btn btn-success w-100">
+                    <i class="bi bi-download"></i> Export CSV
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Summary Cards -->
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card text-white bg-success">
+            <div class="card-body">
+                <h5 class="card-title">Total Income</h5>
+                <h2>₹{{ "%.2f"|format(total_income) }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-white bg-danger">
+            <div class="card-body">
+                <h5 class="card-title">Total Expense</h5>
+                <h2>₹{{ "%.2f"|format(total_expense) }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-white {% if savings >= 0 %}bg-primary{% else %}bg-warning{% endif %}">
+            <div class="card-body">
+                <h5 class="card-title">Savings</h5>
+                <h2>₹{{ "%.2f"|format(savings) }}</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Category Breakdown -->
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0">Expense Breakdown by Category</h5>
+    </div>
+    <div class="card-body">
+        {% if category_breakdown %}
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Category</th>
+                            <th>Total Amount</th>
+                            <th>Percentage</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for cat, total in category_breakdown %}
+                            <tr>
+                                <td>{{ cat }}</td>
+                                <td>₹{{ "%.2f"|format(total) }}</td>
+                                <td>
+                                    {% if total_expense > 0 %}
+                                        {{ "%.1f"|format((total / total_expense) * 100) }}%
+                                    {% else %}
+                                        0%
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="text-muted">No expenses in this period.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

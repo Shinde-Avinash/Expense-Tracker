@@ -3,6 +3,8 @@
 A full-stack personal finance management system built entirely with Python technologies.
 
 ## Features
+<img width="1365" height="599" alt="image" src="https://github.com/user-attachments/assets/f8c1073d-4c43-4262-978e-f25491be6a7c" />
+<img width="1365" height="599" alt="image" src="https://github.com/user-attachments/assets/5aef16b8-bb34-422d-ab03-68abf31abbb6" />
 
 - **User Authentication**: Secure registration, login, and logout with password hashing
 - **Transaction Management**: Add, edit, delete, and filter income/expense transactions

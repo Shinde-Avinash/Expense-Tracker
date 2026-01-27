@@ -2,6 +2,7 @@ from flask import Flask
 from flask_sqlalchemy import SQLAlchemy
 from flask_login import LoginManager
 import os
+import math
 
 db = SQLAlchemy()
 login_manager = LoginManager()
@@ -11,6 +12,10 @@ def create_app():
     app.config['SECRET_KEY'] = 'dev-secret-key-change-in-production'
     app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///database.db'
     app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+    
+    # Register Jinja2 filters
+    app.jinja_env.filters['cos'] = math.cos
+    app.jinja_env.filters['sin'] = math.sin
     
     # Initialize extensions
     db.init_app(app)
